@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CREDITOMIGO</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; background:#ffffff; color:#000; }
+    header { background:#16A34A; color:white; padding:15px; text-align:center; font-size:22px; font-weight:bold; }
+    .container { padding:20px; max-width:500px; margin:auto; }
+    input, select, button { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #ccc; }
+    button { background:#16A34A; color:white; font-weight:bold; border:none; cursor:pointer; }
+    button:hover { opacity:0.9; }
+    .card { border:1px solid #ddd; padding:15px; border-radius:12px; margin-top:15px; }
+    .hidden { display:none; }
+    footer { text-align:center; padding:15px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>CREDITOMIGO</header>
+  <div class="container">
+
+    <div id="loginSection">
+      <h3>Iniciar Sesión</h3>
+      <input type="text" id="username" placeholder="Usuario">
+      <input type="password" id="password" placeholder="Contraseña">
+      <button onclick="login()">Entrar</button>
+    </div>
+
+    <div id="appSection" class="hidden">
+      <h3>Solicitud de Préstamo</h3>
+      <input type="number" id="monto" placeholder="Monto (500 - 10000)">
+      <select id="tipo">
+        <option value="15">15 días - 15%</option>
+        <option value="30">Mensual - 25%</option>
+      </select>
+      <button onclick="calcular()">Calcular</button>
+
+      <div id="resultado" class="card hidden"></div>
+      <button id="generarBtn" class="hidden" onclick="generarPDF()">Descargar Contrato PDF</button>
+    </div>
+
+  </div>
+
+  <footer>© 2026 CREDITOMIGO</footer>
+
+<script>
+let totalGlobal = 0;
+let tipoGlobal = "";
+
+function login() {
+  const user = document.getElementById('username').value;
+  const pass = document.getElementById('password').value;
+
+  if(user && pass) {
+    document.getElementById('loginSection').classList.add('hidden');
+    document.getElementById('appSection').classList.remove('hidden');
+  } else {
+    alert("Ingresa usuario y contraseña");
+  }
+}
+
+function calcular() {
+  let monto = parseFloat(document.getElementById('monto').value);
+  let tipo = document.getElementById('tipo').value;
+
+  if(monto < 500 || monto > 10000) {
+    alert("El monto debe estar entre 500 y 10000");
+    return;
+  }
+
+  let interes = tipo == "15" ? 0.15 : 0.25;
+  totalGlobal = monto + (monto * interes);
+  tipoGlobal = tipo == "15" ? "15 días" : "Mensual";
+
+  const resultado = document.getElementById('resultado');
+  resultado.innerHTML = `
+    <strong>Monto:</strong> $${monto}<br>
+    <strong>Tipo:</strong> ${tipoGlobal}<br>
+    <strong>Total a pagar:</strong> $${totalGlobal.toFixed(2)}
+  `;
+  resultado.classList.remove('hidden');
+  document.getElementById('generarBtn').classList.remove('hidden');
+}
+
+async function generarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.text("CONTRATO DE PRÉSTAMO - CREDITOMIGO", 10, 20);
+  doc.text(`Tipo de préstamo: ${tipoGlobal}`, 10, 40);
+  doc.text(`Total a pagar: $${totalGlobal.toFixed(2)}`, 10, 50);
+  doc.text("El cliente se compromete a pagar el total acordado.", 10, 70);
+  doc.text("Firma del cliente: ____________________", 10, 90);
+
+  doc.save("Contrato_Creditomigo.pdf");
+}
+</script>
+
+</body>
+</html>
